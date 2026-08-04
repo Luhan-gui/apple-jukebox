@@ -2,7 +2,7 @@
 
 [Serveur de contrôle de file d'attente Apple Music via Flask et AppleScript](https://github.com/luhan-gui/apple-jukebox) pour macOS.
 
-![Jukebox](images/jukebox.png)
+![Jukebox](images/img_jukebox.png)
 
 ## Langue / Language
 
