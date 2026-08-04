@@ -1,0 +1,51 @@
+<!-- 
+    Fichier : index.html
+    Description : Page web principale du Jukebox Collaboratif
+    Auteur : GUIGGIA--MILON Luhan
+    Date de création : 04/08/2026
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jukebox Collaboratif</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="jukebox-container">
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch" for="checkbox">
+                <input type="checkbox" id="checkbox" />
+                <div class="slider round">
+                    <span class="icon sun">☀️</span>
+                    <span class="icon moon">🌙</span>
+                </div>
+            </label>
+        </div>
+
+        <h1>Apple Jukebox</h1>
+
+        <div class="current-playing-card">
+            <div class="playing-pulse"></div>
+            <div class="playing-info">
+                <span class="playing-label">En cours de lecture</span>
+                <ul id="queue-list">
+                    <li>Chargement...</li>
+                </ul>
+            </div>
+        </div>
+    
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Rechercher un morceau...">
+            <button id="addBtn">Rechercher</button>
+        </div>
+    
+        <div id="statusMessage"></div>
+        <div id="resultsContainer" class="results-container"></div>
+        <div id="paginationControls" class="pagination-controls"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
