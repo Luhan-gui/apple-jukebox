@@ -16,7 +16,7 @@
 
 ## À propos du projet
 
-Ce projet a été conçu spécifiquement pour des événements ou des soirées : il permet à vos amis d'ajouter leur musique à la file d'attente depuis leur propre téléphone, sans avoir besoin d'accéder physiquement à votre Mac. De plus, cela évite qu'ils n'aient le contrôle total sur le logiciel de musique (pas de possibilité de mettre en pause, de passer un titre ou de modifier le volume), leur seule permission étant l'ajout de morceaux à la liste "Ensuite".
+Ce projet a été conçu spécifiquement pour des événements ou des soirées : il permet à vos amis d'ajouter leur musique à la file d'attente depuis leur propre téléphone, sans avoir besoin d'accéder physiquement à votre Mac. De plus, cela évite qu'ils n'aient le contrôle total sur le logiciel de musique (pas de possibilité de mettre en pause, de passer un titre ou de modifier le volume), leur seule permission étant l'ajout de morceaux à la liste "Ensuite". Plus aucun mec gênant ne gâchera ta soirée !
 
 ## Documentation 
 
