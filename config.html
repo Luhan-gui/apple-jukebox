@@ -1,0 +1,329 @@
+<!--
+    Fichier : config.html
+    Description : Page de configuration dédiée du Jukebox Collaboratif
+    Auteur : GUIGGIA--MILON Luhan
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration — Jukebox</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page-title-key="config_page_title">
+    <div class="jukebox-container">
+        <div class="top-controls">
+            <div class="left-controls">
+                <a href="index.html" class="back-btn" data-i18n="back_to_jukebox">← Jukebox</a>
+                <button type="button" class="icon-btn qr-trigger-btn" data-i18n-title="qr_btn_title" title="Afficher le QR Code" aria-label="Afficher le QR Code">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                        <path d="M14 14h3v3h-3z"></path>
+                        <path d="M20 14h1v1"></path>
+                        <path d="M14 20h1v1"></path>
+                        <path d="M18 18h3v3h-3z"></path>
+                    </svg>
+                </button>
+                <button type="button" id="lockConfigBtn" class="icon-btn" hidden data-i18n-title="pin_lock_btn_title" title="Verrouiller la configuration" aria-label="Verrouiller la configuration">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="right-controls">
+                <div class="lang-switcher" role="group" aria-label="Language">
+                    <button type="button" class="lang-btn" data-lang="fr">FR</button>
+                    <button type="button" class="lang-btn" data-lang="en">EN</button>
+                </div>
+
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="checkbox" data-i18n-title="theme_switch_title" title="Changer le thème">
+                        <input type="checkbox" id="checkbox" />
+                        <div class="slider round">
+                            <span class="icon sun">☀️</span>
+                            <span class="icon moon">🌙</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <h1 data-i18n="config_heading">Configuration</h1>
+        <p class="config-subtitle" data-i18n="config_subtitle">
+            Les réglages sont enregistrés sur le serveur et partagés avec tous les invités.
+        </p>
+
+        <!-- ÉCRAN DE VERROUILLAGE PAR CODE PIN -->
+        <section id="pinLockView" class="config-card pin-lock-card" hidden>
+            <div class="pin-lock-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <h2 data-i18n="pin_lock_title">Configuration protégée</h2>
+            <p class="config-desc" data-i18n="pin_lock_desc">
+                Saisis le code PIN de l'hôte pour accéder aux réglages de la soirée.
+            </p>
+            <form id="pinUnlockForm" class="pin-unlock-form">
+                <input
+                    type="password"
+                    id="pinUnlockInput"
+                    class="config-input pin-input"
+                    autocomplete="current-password"
+                    data-i18n-placeholder="pin_input_placeholder"
+                    placeholder="Code PIN..."
+                >
+                <button type="submit" id="pinUnlockBtn" class="btn-primary" data-i18n="pin_unlock_btn">
+                    Déverrouiller
+                </button>
+            </form>
+            <p id="pinLockError" class="status-message status-error"></p>
+        </section>
+
+        <!-- CONTENU DE LA CONFIGURATION (VISIBLE UNE FOIS DÉVERROUILLÉ) -->
+        <div id="configContentView" hidden>
+            <div id="configStatus" class="status-message" role="status" aria-live="polite"></div>
+
+            <!-- 1. RACCOURCI MACOS -->
+            <section class="config-card">
+                <div class="config-card-header">
+                    <h2 data-i18n="shortcut_title">Raccourci macOS</h2>
+                    <span id="shortcutStatusPill" class="status-pill pill-muted" data-i18n="shortcut_pill_checking">Vérification...</span>
+                </div>
+                <p class="config-desc" data-i18n="shortcut_desc">
+                    Utilisé pour ajouter silencieusement les morceaux à la file « Ensuite » d'Apple Music.
+                </p>
+
+                <div class="form-group">
+                    <label for="shortcutNameInput" data-i18n="shortcut_name_label">Nom du raccourci</label>
+                    <div class="shortcut-input-row">
+                        <input
+                            type="text"
+                            id="shortcutNameInput"
+                            class="config-input"
+                            list="availableShortcutsList"
+                            data-i18n-placeholder="shortcut_name_placeholder"
+                            placeholder="Ex : Jukebox"
+                        >
+                        <datalist id="availableShortcutsList"></datalist>
+                        <button type="button" id="checkShortcutBtn" class="btn-secondary btn-compact" data-i18n="shortcut_check_btn">
+                            Vérifier
+                        </button>
+                    </div>
+                </div>
+
+                <p id="shortcutStatusDetail" class="shortcut-status-detail"></p>
+
+                <details id="shortcutGuide" class="shortcut-guide">
+                    <summary data-i18n="shortcut_guide_summary">Comment configurer le raccourci dans macOS</summary>
+                    <ol class="shortcut-steps">
+                        <li data-i18n="shortcut_step_1">Recevoir « Texte » depuis « Actions rapides ».</li>
+                        <li data-i18n="shortcut_step_2">Obtenir les URL de « Entrée de raccourci ».</li>
+                        <li data-i18n="shortcut_step_3">Ajouter « URL » à « Ensuite » dans la file d'attente.</li>
+                        <li data-i18n="shortcut_step_4">Arrêter et générer (Ajouter à la file d'attente).</li>
+                    </ol>
+                    <img
+                        src="images/raccourci.png"
+                        class="shortcut-guide-img"
+                        loading="lazy"
+                        data-i18n-title="shortcut_img_alt"
+                        alt="Configuration du raccourci macOS Jukebox"
+                    >
+                </details>
+            </section>
+
+            <!-- 2. SÉCURITÉ / CODE PIN -->
+            <section class="config-card">
+                <div class="config-card-header">
+                    <h2 data-i18n="security_title">Sécurité — Code PIN</h2>
+                    <span id="securityStatusPill" class="status-pill pill-muted" data-i18n="security_pill_off">Ouvert</span>
+                </div>
+                <p class="config-desc" data-i18n="security_desc">
+                    Protège la page de configuration pour éviter que les invités modifient la liste noire ou les réglages.
+                </p>
+
+                <div class="form-group">
+                    <label for="newPinInput" data-i18n="security_new_pin_label">Définir ou modifier le code PIN (4 à 20 caractères)</label>
+                    <div class="shortcut-input-row">
+                        <input
+                            type="password"
+                            id="newPinInput"
+                            class="config-input"
+                            autocomplete="new-password"
+                            maxlength="20"
+                            data-i18n-placeholder="security_new_pin_placeholder"
+                            placeholder="Ex : 1234"
+                        >
+                        <button type="button" id="savePinBtn" class="btn-primary btn-compact" data-i18n="security_enable_btn">
+                            Activer le PIN
+                        </button>
+                    </div>
+                </div>
+
+                <div id="disablePinRow" class="pin-disable-row" hidden>
+                    <button type="button" id="disablePinBtn" class="btn-secondary btn-compact btn-danger-outline" data-i18n="security_disable_btn">
+                        Désactiver le PIN
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. MODÉRATION & ANTI-ABUS -->
+            <section class="config-card">
+                <div class="config-card-header">
+                    <h2 data-i18n="moderation_title">Modération & anti-abus</h2>
+                </div>
+                <p class="config-desc" data-i18n="moderation_desc">
+                    Limite les abus pendant la soirée : délai par invité, doublons, durée maximale et contenu explicite.
+                </p>
+
+                <!-- Cooldown par invité -->
+                <div class="mod-rule-block">
+                    <label class="toggle-row" for="modCooldownEnabled">
+                        <span data-i18n="mod_cooldown_label">Cooldown par invité</span>
+                        <span class="mini-switch">
+                            <input type="checkbox" id="modCooldownEnabled" />
+                            <span class="mini-slider"></span>
+                        </span>
+                    </label>
+                    <div class="mod-number-row" id="modCooldownRow">
+                        <input type="number" id="modCooldownSeconds" class="config-input mod-number-input" min="5" max="3600" step="5" value="120">
+                        <span class="mod-unit" data-i18n="mod_cooldown_unit">secondes</span>
+                    </div>
+                </div>
+
+                <!-- Anti-doublons -->
+                <div class="mod-rule-block">
+                    <label class="toggle-row" for="modDuplicateEnabled">
+                        <span data-i18n="mod_duplicate_label">Anti-doublons</span>
+                        <span class="mini-switch">
+                            <input type="checkbox" id="modDuplicateEnabled" checked />
+                            <span class="mini-slider"></span>
+                        </span>
+                    </label>
+                    <div class="mod-number-row" id="modDuplicateRow">
+                        <input type="number" id="modDuplicateMinutes" class="config-input mod-number-input" min="1" max="1440" step="5" value="60">
+                        <span class="mod-unit" data-i18n="mod_duplicate_unit">minutes</span>
+                    </div>
+                </div>
+
+                <!-- Durée maximale -->
+                <div class="mod-rule-block">
+                    <label class="toggle-row" for="modDurationEnabled">
+                        <span data-i18n="mod_duration_label">Durée maximale d'un morceau</span>
+                        <span class="mini-switch">
+                            <input type="checkbox" id="modDurationEnabled" checked />
+                            <span class="mini-slider"></span>
+                        </span>
+                    </label>
+                    <div class="mod-number-row" id="modDurationRow">
+                        <input type="number" id="modDurationMinutes" class="config-input mod-number-input" min="1" max="120" step="1" value="8">
+                        <span class="mod-unit" data-i18n="mod_duration_unit">minutes</span>
+                    </div>
+                </div>
+
+                <!-- Filtre contenu explicite -->
+                <div class="mod-rule-block">
+                    <label class="toggle-row" for="modBlockExplicit">
+                        <span data-i18n="mod_explicit_label">Bloquer les morceaux explicites (E)</span>
+                        <span class="mini-switch">
+                            <input type="checkbox" id="modBlockExplicit" />
+                            <span class="mini-slider"></span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="mod-footer-row">
+                    <span id="modStatsText" class="mod-stats-text"></span>
+                    <button type="button" id="clearHistoryBtn" class="btn-secondary btn-compact" data-i18n="mod_clear_history_btn">
+                        Vider l'historique & délais
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. LISTE NOIRE -->
+            <section class="config-card">
+                <div class="config-card-header">
+                    <h2 data-i18n="blacklist_title">Liste noire</h2>
+                    <span id="blacklistCount" class="count-badge"></span>
+                </div>
+                <p class="config-desc" data-i18n="blacklist_desc">
+                    Bloque la recherche de mots-clés, artistes, titres ou albums interdits.
+                </p>
+
+                <label class="toggle-row" for="blacklistEnabled">
+                    <span data-i18n="blacklist_enabled_label">Activer la liste noire</span>
+                    <span class="mini-switch">
+                        <input type="checkbox" id="blacklistEnabled" checked />
+                        <span class="mini-slider"></span>
+                    </span>
+                </label>
+
+                <div class="blacklist-input-row">
+                    <input
+                        type="text"
+                        id="blacklistInput"
+                        class="config-input"
+                        data-i18n-placeholder="blacklist_input_placeholder"
+                        placeholder="Ajouter un mot, titre ou artiste..."
+                    >
+                    <button type="button" id="addBlacklistBtn" class="btn-primary btn-compact" data-i18n="blacklist_add_btn">
+                        Ajouter
+                    </button>
+                </div>
+
+                <div id="blacklistTags" class="blacklist-tags"></div>
+            </section>
+
+            <!-- 5. MESSAGE D'ERREUR LISTE NOIRE -->
+            <section class="config-card">
+                <div class="config-card-header">
+                    <h2 data-i18n="blacklist_msg_title">Message d'erreur</h2>
+                </div>
+                <p class="config-desc" data-i18n="blacklist_msg_desc">
+                    Message affiché lorsqu'un invité recherche un terme interdit.
+                </p>
+
+                <div class="form-group">
+                    <label for="blacklistMsgFr" data-i18n="blacklist_msg_fr_label">Message en français (FR)</label>
+                    <input
+                        type="text"
+                        id="blacklistMsgFr"
+                        class="config-input"
+                        data-i18n-placeholder="blacklist_msg_fr_placeholder"
+                        placeholder="Ex : pas de Sonic pour ce soir mdr"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="blacklistMsgEn" data-i18n="blacklist_msg_en_label">Message en anglais (EN)</label>
+                    <input
+                        type="text"
+                        id="blacklistMsgEn"
+                        class="config-input"
+                        data-i18n-placeholder="blacklist_msg_en_placeholder"
+                        placeholder="Ex : no Sonic tonight lol"
+                    >
+                </div>
+            </section>
+
+            <div class="config-actions">
+                <button type="button" id="saveConfigBtn" class="btn-primary" data-i18n="save_btn">
+                    Enregistrer
+                </button>
+                <button type="button" id="resetConfigBtn" class="btn-secondary" data-i18n="reset_btn">
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="config.js"></script>
+</body>
+</html>

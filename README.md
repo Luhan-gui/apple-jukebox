@@ -1,150 +1,215 @@
-# Jukebox
+<div align="center">
 
-[Serveur de contrôle de file d'attente Apple Music via Flask et AppleScript](https://github.com/luhan-gui/apple-jukebox) pour macOS.
+# 🎵 Apple Jukebox
 
-![Jukebox](images/imgjukebox.png)
+**Jukebox collaboratif Apple Music pour vos soirées — propulsé par Flask, AppleScript et macOS Raccourcis.**
 
-## Langue / Language
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![macOS](https://img.shields.io/badge/macOS-Music%20%2B%20Shortcuts-FA243C?style=for-the-badge&logo=apple&logoColor=white)](https://www.apple.com/macos/)
+[![Languages](https://img.shields.io/badge/i18n-FR%20%7C%20EN-30D158?style=for-the-badge)](#langue--language)
 
-- [Français](#version-française)
-- [English](#english-version)
+<br>
+
+![Aperçu de l'interface Jukebox](images/imgjukebox.png)
+
+<br>
+
+[🇫🇷 Version Française](#version-française) · [🇬🇧 English Version](#english-version)
+
+</div>
 
 ---
 
 <a name="version-française"></a>
-## Version Française
+## 🇫🇷 Version Française
 
-## À propos du projet
+### À propos du projet
 
-Ce projet a été conçu spécifiquement pour des événements ou des soirées : il permet à vos amis d'ajouter leur musique à la file d'attente depuis leur propre téléphone, sans avoir besoin d'accéder physiquement à votre Mac. De plus, cela évite qu'ils n'aient le contrôle total sur le logiciel de musique (pas de possibilité de mettre en pause, de passer un titre ou de modifier le volume), leur seule permission étant l'ajout de morceaux à la liste "Ensuite". Plus aucun mec gênant ne gâchera ta soirée !
+**Apple Jukebox** a été conçu pour les soirées et événements : vos invités recherchent et ajoutent leurs morceaux directement depuis leur téléphone, sans jamais toucher à votre Mac. Ils ne peuvent ni mettre en pause, ni passer un titre, ni modifier le volume — leur seule permission est d'ajouter des sons dans la file **« Ensuite »** d'Apple Music.
 
-## Documentation 
+> Plus aucun mec gênant ne gâchera ta soirée !
 
-Utilisation du framework Python [Flask](https://flask.palletsprojects.com/) et de l'application native macOS **Raccourcis** (Shortcuts).
+---
 
-### Définition des fichiers Python et Frontend
+### ✨ Nouveautés & Fonctionnalités
 
-- [app.py](app.py) : Programme principal gérant le serveur web Flask. Il traite les requêtes de l'utilisateur pour la recherche via l'API Apple Music, l'extraction du token d'authentification (scraping) et l'exécution du raccourci macOS via `subprocess`.
+- **🔍 Recherche Apple Music en temps réel** : résultats paginés avec pochettes, durée (`m:ss`), badge explicite **`E`** et validation par la touche `Entrée`.
+- **📱 QR Code réseau intégré** : généré hors-ligne en SVG vectoriel, affichable en un clic depuis le site avec l'adresse réseau locale et un bouton **Copier**.
+- **⚙️ Page de configuration dédiée (`/config`)** : réglages sauvegardés côté serveur (`config.json`) et partagés avec tous les invités connectés.
+- **🔒 Protection par code PIN** : verrouillage optionnel de `/config` avec hachage `PBKDF2-HMAC-SHA256`, sessions sécurisées (`HttpOnly` + `X-Admin-Token`) et protection anti-brute-force.
+- **🛡️ Modération & anti-abus** :
+  - **Cooldown par invité (IP)** : délai configurable entre deux ajouts par appareil.
+  - **Anti-doublons** : bloque les morceaux déjà ajoutés sur une fenêtre configurable, avec bouton de remise à zéro en un clic.
+  - **Durée maximale** : empêche l'ajout de mixes ou pistes trop longues (vérification serveur + indicateur visuel).
+  - **Filtre contenu explicite (`E`)** : masque et bloque les titres explicites pour les événements familiaux.
+  - **Liste noire personnalisable** : gestion dynamique des mots-clés / artistes interdits (pré-remplie anti-Sonic) et messages d'erreur personnalisables en FR & EN.
+- **⚡ Intégration Raccourci macOS améliorée** : nom du raccourci configurable avec autocomplétion, détection automatique au démarrage et vérification en direct depuis `/config`.
+- **🌍 Multilingue (FR / EN) & Thème Dark / Light** : détection automatique de la langue du navigateur, sélecteur instantané (interface + messages backend) et thème synchronisé sur toutes les pages.
+- **🚀 Zéro configuration d'IP** : Flask sert directement le frontend et détecte automatiquement l'URL de l'API.
 
-- [app.js](static/js/app.js) : Script JavaScript frontend gérant l'interface utilisateur, l'affichage des résultats de recherche et l'envoi des requêtes d'ajout à la file d'attente vers le backend.
+---
 
-- [style.scss](static/css/style.scss) : Fichier de feuilles de style SCSS définissant la mise en page et l'aspect visuel de l'interface du Jukebox.
+### 🗂️ Architecture du projet
 
-### Routes API et Logique
+| Fichier | Rôle |
+| --- | --- |
+| [app.py](app.py) | Serveur Flask : frontend statique, API Apple Music, modération, auth PIN, détection du raccourci macOS et AppleScript (`current track`). |
+| [qrcode_svg.py](qrcode_svg.py) | Générateur de QR Code SVG (ISO/IEC 18004) en Python pur, sans dépendance externe. |
+| [index.html](index.html) & [app.js](app.js) | Interface principale : morceau en cours, recherche paginée, badges durée/explicite et ajout à la file. |
+| [config.html](config.html) & [config.js](config.js) | Page de configuration dédiée : écran PIN, raccourci macOS, sécurité, modération et liste noire. |
+| [i18n.js](i18n.js) | Module partagé : traductions FR / EN, thème Dark / Light, modale QR Code et résolution automatique de l'API. |
+| [style.scss](style.scss) / [style.css](style.css) | Feuilles de style Dark & Light mode inspirées d'Apple Music. |
+| `config.json` | Généré automatiquement au démarrage (ignoré par Git) pour persister la configuration locale. |
 
-- [/search](app.py) : Route GET agissant comme moteur de recherche. Elle génère dynamiquement le token JWT depuis l'interface web d'Apple Music et retourne les résultats (titre, artiste, pochette, URL).
+---
 
-- [/add-to-queue](app.py) : Route POST exécutant le raccourci macOS "Jukebox" en lui passant l'URL du morceau pour l'ajouter à la file d'attente.
+### 🔌 Routes API
 
-- [/queue](app.py) : Route GET interrogeant directement l'application Musique en AppleScript pour récupérer les métadonnées (Titre - Artiste) du morceau en cours de lecture.
+| Méthode | Route | Protection | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` · `/config` | Public | Sert l'application web et la page de configuration. |
+| `GET` | `/search?q=...` | Public | Recherche Apple Music filtrée (liste noire, explicite, métadonnées durée). |
+| `POST` | `/add-to-queue` | Public | Vérifie les règles de modération puis exécute le raccourci macOS configuré. |
+| `GET` | `/queue` | Public | Récupère le morceau en cours de lecture via AppleScript. |
+| `GET` | `/api/network-info` · `/api/qr.svg` | Public | Retourne l'adresse réseau locale du Mac et son QR Code SVG. |
+| `GET` / `POST` | `/api/auth/status`, `/login`, `/logout`, `/pin` | PIN (sur `/pin`) | Gestion du verrouillage par code PIN de la page `/config`. |
+| `GET` / `POST` | `/api/config` · `/api/config/reset` | PIN (si actif) | Lecture, mise à jour et réinitialisation de `config.json`. |
+| `POST` | `/api/moderation/clear-history` | PIN (si actif) | Vide l'historique anti-doublons et les cooldowns actifs. |
+| `GET` | `/api/shortcut-status` | PIN (si actif) | Vérifie via `shortcuts list` si le raccourci configuré est présent. |
 
-### Configuration du Raccourci Apple
+---
 
-Pour que l'ajout à la file d'attente fonctionne, un raccourci macOS nommé **Jukebox** doit être configuré sur la machine hôte.
+### 🍎 Configuration du Raccourci macOS
+
+Apple n'exposant pas la file « Ensuite » dans le dictionnaire AppleScript de Musique, l'ajout silencieux repose sur un raccourci macOS nommé **`Jukebox`** (nom modifiable dans `/config`).
 
 ![Configuration du Raccourci Jukebox](images/raccourci.png)
 
-Ce raccourci doit respecter la structure suivante :
+Structure du raccourci :
 1. **Recevoir** `Texte` depuis `Actions rapides`.
 2. **Obtenir les URL** de `Entrée de raccourci`.
 3. **Ajouter** `URL` à `Ensuite` dans la file d'attente.
 4. **Arrêter et générer** (Ajouter à la file d'attente).
 
-## Configuration
+---
 
-- [.gitignore](.gitignore) : Fichier d'exclusion pour bloquer l'envoi des dossiers d'environnement virtuel Python (`venv/`, `__pycache__/`, `.env`) sur le dépôt Git.
+### 🚀 Installation et lancement
 
-- [requirements.txt](requirements.txt) : Fichier listant les dépendances nécessaires au fonctionnement du serveur (Flask, Flask-CORS, requests).
+1. Cloner le dépôt et installer les dépendances :
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Lancer le serveur Flask :
+   ```bash
+   python3 app.py
+   ```
+3. Au démarrage, le terminal affiche directement l'adresse réseau locale (ex. `http://192.168.1.x:5001`), l'URL de configuration (`/config`) et le statut du raccourci macOS.
+4. Cliquez sur l'icône **QR Code** en haut de la page pour laisser vos invités rejoindre le Jukebox depuis leur téléphone sur le même Wi-Fi.
 
-## Lancement et utilisation
+---
 
-1. **Configuration de l'IP :** Avant de lancer le projet, ouvrez le fichier `app.js` et modifiez la constante contenant l'adresse IP pour y renseigner l'adresse IP locale de votre Mac (par exemple `192.168.1.x`). Cela est indispensable pour que les autres appareils sur le réseau puissent communiquer avec le serveur Flask.
-2. Ouvrir un terminal et naviguer vers le dossier du projet.
-3. Installer les dépendances nécessaires en exécutant `pip install -r requirements.txt`.
-4. Lancer le serveur backend en exécutant la commande `python app.py`.
-5. Le serveur Jukebox démarre en local sur le port 5001.
+### 🗺️ Idées pour la suite
 
-Pour commencer, l'utilisateur est invité à ouvrir l'application web dans son navigateur via l'adresse IP configurée.
-L'interface front-end s'affiche et permet d'entrer une requête de recherche textuelle.
-En validant, le backend scrape un token valide et interroge le catalogue Apple Music en temps réel.
-Les morceaux apparaissent sous forme de liste avec leurs pochettes.
-En cliquant sur un titre, l'URL est envoyée à la route `/add-to-queue`.
-Le serveur Flask exécute alors silencieusement le raccourci macOS en arrière-plan.
-Le morceau s'ajoute automatiquement à la file d'attente "Ensuite" de l'application Musique, sans ouvrir de nouvelles fenêtres ni interrompre la lecture en cours.
-
-## À venir
-
-La prochaine version de Jukebox inclura :
-*   Une page de configuration dédiée pour l'application web.
-*   Un système de gestion des langues.
+- Pré-écoute audio 30 secondes sur les résultats de recherche.
+- Mini-lecteur live avec pochette et barre de progression.
+- Historique des derniers ajouts avec pseudos (« Ajouté par… ») et export de fin de soirée.
+- Mode Écran / TV plein écran (`/screen`) avec QR Code permanent.
+- Système de **Vote to Skip** et télécommande Hôte protégée par PIN.
 
 #### Développé par GUIGGIA--MILON Luhan
 
 ---
 
 <a name="english-version"></a>
-## English Version
+## 🇬🇧 English Version
 
-## About the Project
+### About the Project
 
-This project was specifically designed for parties or gatherings: it allows your friends to add their music to the queue from their own phones, without needing physical access to your Mac. Furthermore, it prevents them from having full control over the music software (no ability to pause, skip a track, or change the volume), their only permission being to add songs to the "Up Next" list.
+**Apple Jukebox** is built for parties and gatherings: your friends search and queue tracks from their own phones without ever touching your Mac. They cannot pause, skip, or change the volume — their only permission is appending songs to Apple Music's **"Up Next"** queue.
 
-## Documentation 
+---
 
-Utilization of the Python [Flask](https://flask.palletsprojects.com/) framework and the native macOS **Shortcuts** application.
+### ✨ What's New & Features
 
-### Definition of Python and Frontend Files
+- **🔍 Real-Time Apple Music Search**: paginated results with artwork, duration (`m:ss`), Explicit **`E`** badge, and `Enter` key submission.
+- **📱 Built-In Network QR Code**: generated completely offline as crisp vector SVG, accessible in one click with the local LAN URL and a **Copy** button.
+- **⚙️ Dedicated Settings Page (`/config`)**: persisted server-side in `config.json` and shared across all guests.
+- **🔒 PIN Protection**: optional lock screen for `/config` using `PBKDF2-HMAC-SHA256` hashing, `HttpOnly` + `X-Admin-Token` sessions, and brute-force throttling.
+- **🛡️ Moderation & Anti-Abuse**:
+  - **Guest Cooldown (per IP)**: configurable wait time between song requests.
+  - **Anti-Duplicates**: blocks recently queued tracks within a configurable window, with one-click history reset.
+  - **Max Track Duration**: blocks overly long mixes/tracks (server-enforced + visual badge).
+  - **Explicit Content Filter (`E`)**: hides and blocks explicit tracks for family-friendly events.
+  - **Custom Blacklist**: dynamic forbidden keyword/artist list with customizable FR & EN error messages.
+- **⚡ Improved macOS Shortcut Integration**: customizable shortcut name with autocomplete, automatic startup detection, and live verification in `/config`.
+- **🌍 Bilingual (FR / EN) & Dark / Light Mode**: automatic browser language detection, instant language switcher (frontend + backend messages), and synced theme.
+- **🚀 Zero IP Configuration**: Flask serves the web app directly and automatically detects the API URL.
 
-- [app.py](app.py) : Main script managing the Flask web server. Handles user requests for Apple Music API searches, authentication token extraction (scraping), and macOS shortcut execution via `subprocess`.
+---
 
-- [app.js](app.js) : Frontend JavaScript file managing the user interface, rendering search results, and sending queue addition requests to the backend.
+### 🗂️ Project Structure
 
-- [style.scss](static/css/style.scss) : SCSS stylesheet defining the layout and visual appearance of the Jukebox interface.
+| File | Purpose |
+| --- | --- |
+| [app.py](app.py) | Flask server: static frontend, Apple Music search, moderation, PIN auth, macOS shortcut check, and AppleScript (`current track`). |
+| [qrcode_svg.py](qrcode_svg.py) | Pure-Python ISO/IEC 18004 SVG QR Code generator with zero extra dependencies. |
+| [index.html](index.html) & [app.js](app.js) | Main web app: currently playing card, paginated search, duration/explicit badges, and queue addition. |
+| [config.html](config.html) & [config.js](config.js) | Dedicated settings page: PIN lock screen, macOS shortcut, security, moderation, and blacklist management. |
+| [i18n.js](i18n.js) | Shared module: FR / EN localization, Dark / Light theme, QR Code modal, and automatic API URL resolution. |
+| [style.scss](style.scss) / [style.css](style.css) | Apple Music-inspired Dark & Light mode stylesheets. |
+| `config.json` | Auto-generated on startup (Git-ignored) to store local host configuration. |
 
-### API Routes and Logic
+---
 
-- [/search](app.py) : GET route acting as a search engine. Dynamically generates the JWT token from the Apple Music web interface and returns results (title, artist, cover, URL).
+### 🔌 API Routes
 
-- [/add-to-queue](app.py) : POST route executing the "Jukebox" macOS shortcut, passing the track URL to append it to the Up Next queue.
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` · `/config` | Public | Serves the main app and the dedicated settings page. |
+| `GET` | `/search?q=...` | Public | Searches Apple Music with blacklist, explicit filter, and duration metadata. |
+| `POST` | `/add-to-queue` | Public | Enforces moderation rules and runs the configured macOS shortcut. |
+| `GET` | `/queue` | Public | Fetches the currently playing track from Music.app via AppleScript. |
+| `GET` | `/api/network-info` · `/api/qr.svg` | Public | Returns the host Mac's local network URL and SVG QR Code. |
+| `GET` / `POST` | `/api/auth/status`, `/login`, `/logout`, `/pin` | PIN (for `/pin`) | PIN lock & session management for `/config`. |
+| `GET` / `POST` | `/api/config` · `/api/config/reset` | PIN (if enabled) | Reads, updates, and resets `config.json`. |
+| `POST` | `/api/moderation/clear-history` | PIN (if enabled) | Clears recent duplicate history and active guest cooldowns. |
+| `GET` | `/api/shortcut-status` | PIN (if enabled) | Checks via `shortcuts list` whether the configured shortcut exists. |
 
-- [/queue](app.py) : GET route querying the Music app directly via AppleScript to retrieve metadata (Title - Artist) for the currently playing track.
+---
 
-### Apple Shortcut Configuration
+### 🍎 macOS Shortcut Setup
 
-For the queue addition to function properly, a macOS shortcut named **Jukebox** must be configured on the host machine.
+Because Apple does not expose the "Up Next" queue in Music.app's AppleScript dictionary, silent background queuing uses a macOS shortcut named **`Jukebox`** (customizable in `/config`).
 
-This shortcut must follow this structure:
 1. **Receive** `Text` from `Quick Actions`.
 2. **Get URLs** from `Shortcut Input`.
 3. **Add** `URL` to `Up Next` in the queue.
 4. **Stop and output** (Add to queue).
 
-## Configuration
+---
 
-- [.gitignore](.gitignore) : Exclusion file blocking Python virtual environment folders (`venv/`, `__pycache__/`, `.env`) from being tracked in Git.
+### 🚀 Launch and Use
 
-- [requirements.txt](requirements.txt) : File listing the dependencies required to run the server (Flask, Flask-CORS, requests).
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Start the server:
+   ```bash
+   python3 app.py
+   ```
+3. The terminal prints your local network URL (e.g. `http://192.168.1.x:5001`), the settings URL (`/config`), and the macOS shortcut status.
+4. Tap the **QR Code** button in the top bar so guests on the same Wi-Fi can scan and join immediately.
 
-## Launch and Use
+---
 
-1. **IP Configuration:** Before launching the project, open the `app.js` file and change the constant containing the IP address to your Mac's local IP address (e.g., `192.168.1.x`). This is necessary so other devices on the network can communicate with the Flask server.
-2. Open a terminal and navigate to the project folder.
-3. Install the required dependencies by running `pip install -r requirements.txt`.
-4. Start the backend server by executing the command `python app.py`.
-5. The Jukebox server starts locally on port 5001.
+### 🗺️ Upcoming Ideas
 
-To start, the user is invited to open the web application in their browser via the configured IP address.
-The frontend interface is displayed, allowing for text-based search queries.
-Upon submitting, the backend scrapes a valid token and queries the Apple Music catalog in real-time.
-Songs appear as a list with their cover art.
-By clicking on a track, the URL is sent to the `/add-to-queue` route.
-The Flask server then silently executes the macOS shortcut in the background.
-The track is automatically added to the "Up Next" queue in the Music app, without opening any new windows or interrupting the current playback.
-
-## Upcoming Features
-
-The next version of Jukebox will include:
-*   A dedicated configuration page for the web application.
-*   A localization/language system.
+- 30-second audio previews on search results.
+- Live mini-player with cover art and progress bar.
+- Party request history with guest nicknames ("Added by…") and end-of-night export.
+- Fullscreen TV / iPad mode (`/screen`) with an always-visible QR Code.
+- **Vote to Skip** and PIN-protected Host playback controls.
 
 #### Developed by GUIGGIA--MILON Luhan

@@ -2,10 +2,12 @@
 .AppleDouble
 .LSOverride
 venv/
+.venv/
 env/
 ENV/
 env.bak/
 venv.bak/
+config.json
 __pycache__/
 *.py[cod]
 *$py.class
